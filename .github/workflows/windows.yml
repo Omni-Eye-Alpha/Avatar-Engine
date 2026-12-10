@@ -1,0 +1,30 @@
+name: Avatar Engine Windows preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build Windows x64 and test exported empty startup
+        shell: pwsh
+        run: ./tools/build_windows.ps1
+      - name: Upload Windows preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Avatar-Engine-Windows-x64-Preview
+          path: dist/Avatar_Engine_Windows_x64_Preview.zip
+          if-no-files-found: error
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-build-logs
+          path: dist/*.log
+          if-no-files-found: ignore
