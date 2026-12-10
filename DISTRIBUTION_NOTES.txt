@@ -1,0 +1,22 @@
+CHARACTER-FREE DISTRIBUTION NOTES
+The private full-size and Chibi OcNo character models, Chibi expression atlas,
+private source uploads, logs, settings and authentication tokens are excluded.
+The code retains historical OcNo-specific rig names and optional fit logic as
+technical references. The starter does not load a character by default.
+
+The existing gold laurel icon, UI, scripture footer and effect resources are
+retained. The Sunglasses.glb is an accessory, not a bundled character. Its fit
+is disabled for custom rigs. The existing BOWBOW.mp3, confetti-pop.mp3 and other
+assets remain included; their redistribution permissions have NOT been verified.
+Only give the package to recipients authorized to receive those resources.
+Before public distribution or GitHub publication, obtain permissions or remove/
+replace restricted assets with properly licensed alternatives, and document
+licenses for the code and all included assets. No third-party license is granted
+by this archive. Do not publish private characters or tokens.
+
+John 3:16 is quoted from the English Standard Version (ESV), copyright 2001
+Crossway / Good News Publishers. Check https://www.crossway.org/permissions/
+for required attribution and conditions for your intended distribution.
+Godot is separately installed and has MIT and additional third-party notices:
+https://godotengine.org/license/ . VTube Studio and OBS are separate applications.
+No Windows executable, GitHub repository or native export is provided yet.

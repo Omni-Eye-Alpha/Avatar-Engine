@@ -1,0 +1,1 @@
+Windows source-port candidate: static validation only. No native Godot build or Windows runtime test was performed in this environment. CI is configured to gate the preview artifact on a successful export and headless empty-stage test. Real desktop graphics, tracking, OBS and character tests remain outstanding. Existing assets are unchanged; distribution rights remain unverified.

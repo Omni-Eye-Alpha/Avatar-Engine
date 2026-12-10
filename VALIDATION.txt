@@ -1,0 +1,27 @@
+AVATAR ENGINE STUDIO — STARTER 1 VALIDATION
+Base: Avatar_Engine_All_In_One_Laurel.zip (personal edition kept unchanged).
+
+PASS — Bash syntax for all three launch/setup scripts; Python registry AST parse.
+PASS — source assertions: one viewport/tracker, conditional custom model import,
+       no default import, custom wearable gate, footer and icon retained.
+PASS — original private full-size and Chibi GLBs and private expression atlas absent.
+PASS — 33 unaffected Laurel files compared byte-for-byte against the base archive.
+PASS — bundle manifest SHA-256 validation.
+PASS — simulated native launcher using a mock Godot binary: default empty env
+       even with inherited model variables; explicit registered-model path passed;
+       subsequent default launch still empty. No Godot rendering was performed.
+PASS — mock clean-home installer: new Studio shortcut and icon target, old
+       personal Avatar Engine shortcut left unchanged.
+PASS — registry empty list, malformed GLB rejection, compatible metadata fixture
+       registration/selection, and modified-asset checksum rejection.
+PASS — registry accepts the known-good original private rig and resolves its
+       expected SHA-256; the fixture stays outside the delivered archive.
+PASS — final archive CRC and clean extraction/manifest check (performed after
+       this manifest was generated).
+
+NOT RUN — native Godot startup, headless empty-start test, real custom model
+import/render, Flatpak runtime, VTube Studio tracking, effects/OBS alpha and
+performance. Native Godot is unavailable in this build environment. Historical
+private-model tests are not a full starter regression suite. The metadata
+fixture is not a renderable model. Windows export and GitHub publication are
+not performed. Rights for retained effect/audio assets remain unverified.
