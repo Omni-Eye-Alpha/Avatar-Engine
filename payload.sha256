@@ -22,7 +22,7 @@ bb40d9af3362ebaa0fedc0a86cbccfa2a05dfc01d8048de0af52b856bb0eac75  ./project/main
 a17425444903f093ec8be3eb399841510f2bd3b5563f6dce1deca6ee8bf4c249  ./project/occultus_effects.gd
 8b669271fa72b925a6a8977755079bd9313aeb839acd04f95fc468bcffbd3863  ./project/project.godot
 76696723cd886b05b8c0fa8528eae70c8a7a339ba366b227e0c02af29f0a5800  ./project/smile_gate.gd
-e5d8bf6bc1d511ee4fd7a9b3b3487e807e441f0095a3be094f4c6127edd4d477  ./project/studio.gd
+0adb6566da03a152edabd2d84b946652ffd2b86cc6e04500dfd0319cbe198e63  ./project/studio.gd
 4b68f3e35109eb72cea559ba4416ac35fb6ef3f8ec60f2258008b11150c946d8  ./project/tests/chibi_expressions_test.gd
 b686bf4a0e1c8868e8bcb86f8035e4c930623feebf81b7a4f160c736d8513e0d  ./project/tests/facial_actions_test.gd
 2f74bc78b3c568a70288680538dc9c99c009cd741626645adf481a5e1d7bbb91  ./project/tests/light_direction_test.gd
@@ -32,7 +32,7 @@ de9c031fab4076ca5f4ee20168500123a0a1476d61483d43965d414929b7122d  ./project/test
 b0eb2db3e0ffe32d907ed483359aed1a9f9cbd547ab12ad564b34e9c70173473  ./project/tests/tracking_connection_test.gd
 342eb7053df5f3aeb47d1273e16545099a7d5485b28fb6b3486338954e5a436d  ./project/tracking.gd
 9266c76523a2086e930db2a9f341d82314e3772734627d9674a302b9d5269faa  ./project/ui/active.png
-d9fd1769951b371650e3eac362d3c2ae2c6938f0d874f8a837bbf73ca16735e2  ./project/ui/aureate_theme.gd
+04c5009853969413f3d28b95215d8f8842da261dfd9c3c68ab33108cc881a5e1  ./project/ui/aureate_theme.gd
 ca7ab49fc53979602d96a538035def70df85e3a366070126a09bc81287bb6c22  ./project/ui/canvas.png
 5a984ec6fefbe210b185e41910dc6d8a16298096dd416059eeeb4fe3b2eb2e7b  ./project/ui/disabled.png
 74830259018088afecf01d6a7fe4006fdf91d915e43c87f39c130c36a86335d7  ./project/ui/gold.png
