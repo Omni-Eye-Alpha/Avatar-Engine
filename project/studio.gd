@@ -766,7 +766,7 @@ func _label(parent: Node, value: String, size: int = 14, color: Color = Color("5
 func _button(parent: Node, value: String, action: Callable, dark: bool = false) -> Button:
     var b = Button.new()
     b.text = value
-    b.custom_minimum_size = Vector2(0,42)
+    b.custom_minimum_size = Vector2(0,32)
     AureateTheme.button_style(b,dark)
     b.pressed.connect(action)
     parent.add_child(b)
@@ -775,7 +775,7 @@ func _button(parent: Node, value: String, action: Callable, dark: bool = false) 
 func _panel(parent: Node, width: int) -> VBoxContainer:
     var panel = PanelContainer.new()
     panel.custom_minimum_size.x = width
-    panel.add_theme_stylebox_override("panel",_raised_panel(Color("fdfaf3"),Color("c2ae89"),12))
+    panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
     parent.add_child(panel)
     # Side panels scroll independently instead of setting the stage's minimum height.
     var scroll = ScrollContainer.new()
@@ -788,6 +788,17 @@ func _panel(parent: Node, width: int) -> VBoxContainer:
     v.add_theme_constant_override("separation",8)
     scroll.add_child(v)
     return v
+
+# Separate framed sections, retaining the original controls and signal bindings.
+func _gui_card(parent: VBoxContainer) -> VBoxContainer:
+    var panel := PanelContainer.new()
+    panel.add_theme_stylebox_override("panel",AureateTheme.panel_skin())
+    panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    parent.add_child(panel)
+    var contents := VBoxContainer.new()
+    contents.add_theme_constant_override("separation",4)
+    panel.add_child(contents)
+    return contents
 
 # Styled stage control: the user's protractor convention is the displayed value.
 # The existing camera and preference use signed roll, so 185 degrees maps to -5.
@@ -922,28 +933,35 @@ func _build_ui() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(bg)
+    var shell := Panel.new()
+    shell.add_theme_stylebox_override("panel",AureateTheme.outer_skin())
+    shell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(shell)
+    shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var margin = MarginContainer.new()
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     for k in ["margin_left","margin_right","margin_top","margin_bottom"]:
         margin.add_theme_constant_override(k,16)
     add_child(margin)
     var v = VBoxContainer.new()
-    v.add_theme_constant_override("separation",9)
+    v.add_theme_constant_override("separation",6)
     margin.add_child(v)
+    var header_frame := PanelContainer.new()
+    header_frame.add_theme_stylebox_override("panel",AureateTheme.panel_skin())
+    v.add_child(header_frame)
     var header := HBoxContainer.new()
-    v.add_child(header)
+    header_frame.add_child(header)
     var brand := VBoxContainer.new()
     brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     header.add_child(brand)
-    _label(brand,"AVATAR ENGINE",13,Color("806331"))
-    _label(brand,"Studio",20,Color("392d20"))
+    _label(brand,"Avatar Engine  |  Studio",17,Color("392d20"))
     var centerpiece := VBoxContainer.new()
     centerpiece.custom_minimum_size.x = 270
     centerpiece.add_theme_constant_override("separation",0)
     header.add_child(centerpiece)
     var crest := Control.new()
     crest.name = "AureateCrest"
-    crest.custom_minimum_size = Vector2(120,80)
+    crest.custom_minimum_size = Vector2(170,76)
     crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     centerpiece.add_child(crest)
     var laurel := TextureRect.new()
@@ -955,7 +973,7 @@ func _build_ui() -> void:
     laurel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var monogram := Label.new()
     monogram.text = "AE"
-    monogram.add_theme_font_size_override("font_size",32)
+    monogram.add_theme_font_size_override("font_size",40)
     monogram.add_theme_color_override("font_color",Color("a57a2c"))
     monogram.add_theme_color_override("font_shadow_color",Color("6c4f22"))
     monogram.add_theme_constant_override("shadow_offset_x",1)
@@ -965,7 +983,7 @@ func _build_ui() -> void:
     monogram.mouse_filter = Control.MOUSE_FILTER_IGNORE
     crest.add_child(monogram)
     monogram.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var title_label := _label(centerpiece,"Avatar Engine",25,Color("8a6429"))
+    var title_label := _label(centerpiece,"—  Avatar Engine  —",28,Color("8a6429"))
     title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     var edition := VBoxContainer.new()
     edition.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -980,15 +998,21 @@ func _build_ui() -> void:
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     row.add_theme_constant_override("separation",12)
     v.add_child(row)
-    var left = _panel(row,265)
-    var character_anchor := _label(left,"CHARACTERS",16,Color("806331"))
+    var left_column := _panel(row,274)
+    var left := _gui_card(left_column)
+    var character_anchor := _label(left,"Character",18,Color("503820"))
     _build_character_slots(left)
+    left = _gui_card(left_column)
+    var lighting_anchor := _label(left,"Lighting",18,Color("503820"))
     _section_rule(left)
-    var lighting_anchor := _label(left,"LIGHTING",16,Color("806331"))
-    _label(left,"Studio lighting",20,Color("3d3021"))
-    _section_rule(left)
+    var light_grid := GridContainer.new()
+    light_grid.columns = 2
+    light_grid.add_theme_constant_override("h_separation",4)
+    light_grid.add_theme_constant_override("v_separation",4)
+    left.add_child(light_grid)
     for key in LIGHTS:
-        var b = _button(left,key,_choose_light.bind(key))
+        var b = _button(light_grid,key,_choose_light.bind(key))
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         b.toggle_mode = true
         if key == "Cinema Studio":
             b.tooltip_text = "Neutral cinematic key, soft fill and restrained rim light with filmic tone mapping. Same renderer and resolution."
@@ -1035,16 +1059,15 @@ func _build_ui() -> void:
     _button(tune_panel,"Reset light tuning",func():
         brightness.value = 1.0
         color_slider.value = 1.0)
-    _section_rule(left)
-    var effects_anchor: Control = _build_occultus_collection(left)
+    var effects_anchor: Control = _build_occultus_collection(left_column)
     var stage = PanelContainer.new()
     stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     stage.custom_minimum_size.x = 450
-    stage.add_theme_stylebox_override("panel",_raised_panel(Color("26231f"),Color("a58b5f"),12))
+    stage.add_theme_stylebox_override("panel",AureateTheme.stage_skin())
     row.add_child(stage)
     var stage_v = VBoxContainer.new()
     stage.add_child(stage_v)
-    _label(stage_v,"PERFORMANCE STAGE  /  ONE RENDERER",13,Color("806331"))
+    _label(stage_v,"Character Preview",18,Color("503820"))
     var stage_area = Control.new()
     stage_area.name = "CharacterPreviewArea"
     stage_area.custom_minimum_size.y = 220
@@ -1061,11 +1084,11 @@ func _build_ui() -> void:
     stage_v.add_child(frame_controls)
     metrics = _label(frame_controls,"30 FPS target",12,Color("806331"))
     metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    _build_level_slider(stage_v)
-    _build_light_side_slider(stage_v)
-    var right = _panel(row,265)
-    var tracking_anchor := _label(right,"TRACKING",16,Color("806331"))
-    _label(right,"VTube Studio",20,Color("3d3021"))
+    _build_light_side_slider(left)
+    var right_column := _panel(row,274)
+    var right := _gui_card(right_column)
+    var tracking_anchor := _label(right,"Tracking",18,Color("503820"))
+    _label(right,"VTube Studio",14,Color("3d3021"))
     _section_rule(right)
     _label(right,"VTube Studio IP address",13)
     var api_host = LineEdit.new()
@@ -1084,8 +1107,10 @@ func _build_ui() -> void:
     api_port.value_changed.connect(func(value: float):
         tracking.port = int(value)
         _schedule_save())
-    _button(right,"Connect",tracking.connect_vts,true)
-    _button(right,"Disconnect",tracking.disconnect_vts)
+    var connect_row := HBoxContainer.new()
+    right.add_child(connect_row)
+    _button(connect_row,"Connect",tracking.connect_vts,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _button(connect_row,"Disconnect",tracking.disconnect_vts).size_flags_horizontal = Control.SIZE_EXPAND_FILL
     tracking_line = _label(right,"Disconnected",13,Color("6b5d49"))
     _section_rule(right)
     _button(right,"Recalibrate Tracking",tracking.recenter)
@@ -1113,6 +1138,8 @@ func _build_ui() -> void:
         tracking.mouth_gain = value
         mouth_label.text = "Mouth sensitivity · %d%%" % roundi(value*100)
         _schedule_save())
+    right = _gui_card(right_column)
+    _label(right,"Advanced",18,Color("503820"))
     _section_rule(right)
     finish_button = _button(right,"Surface: cinematic HD" if cinematic_finish else "Surface: classic",_toggle_finish,true)
     finish_button.custom_minimum_size.y = 34
@@ -1120,8 +1147,10 @@ func _build_ui() -> void:
     finish_status = _label(right,"HD surfaces: waiting for model",12)
     finish_status.name = "SurfaceStatus"
     _build_render_diagnostics(right)
+    right = _gui_card(right_column)
+    var display_anchor := _label(right,"Display",18,Color("503820"))
     _section_rule(right)
-    var display_anchor := _label(right,"Render quality",16)
+    _label(right,"Render quality",14)
     var quality = OptionButton.new()
     for s in [512,768,1024]:
         quality.add_item(str(s)+" × "+str(s)+" / 30",s)
@@ -1140,8 +1169,10 @@ func _build_ui() -> void:
         zoom=_slot_default_zoom(active_character) if high_fidelity_preview else 1.0
         _frame()
         _schedule_save())
+    _build_level_slider(right)
+    right = _gui_card(right_column)
+    var obs_anchor := _label(right,"OBS Output",18,Color("503820"))
     _section_rule(right)
-    var obs_anchor := _label(right,"OBS output",16)
     capture_button = _button(right,"Open output window",_toggle_output,true)
     # No keyboard/controller activation, focus, or automatic reopen.
     capture_button.pressed.disconnect(_toggle_output)
@@ -1164,9 +1195,12 @@ func _build_ui() -> void:
     var toolbar := HBoxContainer.new()
     toolbar.name = "AureateToolbar"
     toolbar.add_theme_constant_override("separation",6)
-    v.add_child(toolbar)
-    var left_scroll := left.get_parent() as ScrollContainer
-    var right_scroll := right.get_parent() as ScrollContainer
+    var toolbar_frame := PanelContainer.new()
+    toolbar_frame.add_theme_stylebox_override("panel",AureateTheme.panel_skin())
+    v.add_child(toolbar_frame)
+    toolbar_frame.add_child(toolbar)
+    var left_scroll := left_column.get_parent() as ScrollContainer
+    var right_scroll := right_column.get_parent() as ScrollContainer
     for entry in [
         ["Characters",left_scroll,character_anchor],
         ["Tracking",right_scroll,tracking_anchor],
@@ -1178,8 +1212,11 @@ func _build_ui() -> void:
         var target_scroll: ScrollContainer = entry[1]
         var target: Control = entry[2]
         var nav := _button(toolbar,entry[0],func(): target_scroll.ensure_control_visible(target))
+        nav.custom_minimum_size.y = 56
+        nav.add_theme_font_size_override("font_size",16)
         nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var calibration := _button(toolbar,"Recalibrate Tracking",tracking.recenter,true)
+    calibration.custom_minimum_size.y = 56
     calibration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _label(v,"PRIVATE LOCAL APPLICATION  ·  30 FPS TARGET  ·  DRAG TO PAN / SCROLL TO ZOOM",12,Color("96733c"))
     # Application-only footer: outside the shared character/OBS viewport.
@@ -1204,8 +1241,8 @@ func _slot_default_zoom(id: String) -> float:
     return 0.30 if id == "chibi" else 0.28
 
 func _build_character_slots(left: VBoxContainer) -> void:
-    _label(left,"Custom character library",14,Color("3d3021"))
-    _label(left,"Starts empty. Register a compatible rigged GLB and launch it using the workflow in README.txt.",12)
+    _label(left,"Custom character library",15,Color("3d3021"))
+    _label(left,"Register a rigged GLB using README.txt. No built-in character.",12)
     _sync_character_slots()
 
 func _sync_character_slots() -> void:
@@ -1375,18 +1412,21 @@ func _build_occultus_collection(parent: VBoxContainer) -> Control:
     var section := VBoxContainer.new()
     section.add_theme_constant_override("separation",4)
     dock.add_child(section)
-    _label(section,"FUN EFFECTS",15,Color("806331"))
-    var buttons_row := VBoxContainer.new()
+    _label(section,"Fun Effects",18,Color("503820"))
+    _section_rule(section)
+    var buttons_row := GridContainer.new()
+    buttons_row.columns = 2
     buttons_row.name = "EffectsButtons"
-    buttons_row.add_theme_constant_override("separation",6)
+    buttons_row.add_theme_constant_override("h_separation",4)
+    buttons_row.add_theme_constant_override("v_separation",4)
     section.add_child(buttons_row)
     var controls: Dictionary = {}
     var names: Dictionary = {"aviators":"Golden aviators","party_hat":"Party hat","confetti":"Confetti burst","reality":"Reality distortion","void":"Marble void","aura":"White aura energy","smoke":"Smoke: disappear"}
     for key in ["aviators","party_hat","confetti","reality","void","aura","smoke"]:
         var button: Button = _button(buttons_row,names[key],_trigger_occultus.bind(key))
-        button.custom_minimum_size.y = 36
+        button.custom_minimum_size.y = 30
         button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        button.add_theme_font_size_override("font_size",13)
+        button.add_theme_font_size_override("font_size",12)
         AureateTheme.button_style(button,false,true)
         button.tooltip_text = names[key]
         button.toggle_mode = key in ["aviators","party_hat","void","aura","smoke"]
