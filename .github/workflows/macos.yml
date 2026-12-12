@@ -1,0 +1,46 @@
+name: Avatar Engine macOS preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/macos.yml'
+      - 'tools/build_macos.sh'
+      - 'tools/launch_character_macos.sh'
+      - 'tools/MACOS_README.txt'
+permissions:
+  contents: read
+concurrency:
+  group: avatar-macos-preview
+  cancel-in-progress: false
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate shell syntax
+        run: |
+          bash -n tools/build_macos.sh
+          bash -n tools/launch_character_macos.sh
+      - name: Export universal Mac app and verify empty stage
+        shell: bash
+        run: bash tools/build_macos.sh
+      - name: Upload macOS preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Avatar-Engine-macOS-Universal-Preview
+          path: |
+            dist/macos/Avatar_Engine_macOS_Universal_Preview.zip
+            dist/macos/Avatar_Engine_macOS_Universal_Preview.zip.sha256
+          if-no-files-found: error
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macOS-build-logs
+          path: dist/macos/*.log
+          if-no-files-found: ignore
