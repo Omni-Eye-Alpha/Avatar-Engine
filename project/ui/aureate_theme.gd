@@ -8,15 +8,7 @@ static func art(name: String) -> Texture2D:
     if not textures.has(name):
         var image := Image.new()
         if name == "white_laurel":
-            image = preload("res://portable_assets.gd").png("res://ui/laurel_wreath.png")
-            if not image.is_empty():
-                image.convert(Image.FORMAT_RGBA8)
-                for y in range(image.get_height()):
-                    for x in range(image.get_width()):
-                        var p := image.get_pixel(x,y)
-                        if p.a > 0.0:
-                            var shade := clampf(0.42 + (p.r*0.299 + p.g*0.587 + p.b*0.114)*0.68,0.0,1.0)
-                            image.set_pixel(x,y,Color(shade,shade*0.995,shade*0.98,p.a))
+            image.load_svg_from_string(_laurel_svg())
         else:
             var err := image.load_svg_from_string(_stone_svg(name))
             if err != OK:
@@ -30,6 +22,23 @@ static func art(name: String) -> Texture2D:
 
 # Hand-layered stone, inset gold fillets, fine rounded micro-bevels and soft shadow.
 # The 9-slice border is independent of the size of each native control.
+static func _laurel_svg() -> String:
+    # Open sculptural white branches, not the old circular app icon.
+    var out := '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="116" viewBox="0 0 300 116"><defs><linearGradient id="leaf" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffffff"/><stop offset=".38" stop-color="#fffefa"/><stop offset=".58" stop-color="#e4ddd1"/><stop offset="1" stop-color="#a29a8d"/></linearGradient><linearGradient id="stem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#aaa094"/></linearGradient></defs>'
+    for side in range(2):
+        out += '<g>' if side == 0 else '<g transform="translate(300 0) scale(-1 1)">'
+        out += '<path d="M139 108 C60 108 28 62 54 12" fill="none" stroke="#62574a" stroke-width="4" opacity=".19" transform="translate(1 2)"/><path d="M139 105 C60 105 28 62 54 12" fill="none" stroke="url(#stem)" stroke-width="2.8"/>'
+        var positions := [Vector2(115,103),Vector2(94,98),Vector2(76,90),Vector2(61,79),Vector2(49,65),Vector2(44,49),Vector2(46,32),Vector2(54,17)]
+        for n in range(positions.size()):
+            var pos: Vector2 = positions[n]
+            for direction in range(2):
+                var angle := (-48.0 + n*8.5) if direction == 0 else (140.0 + n*6.0)
+                var length := 29.0 if n < 6 else 24.0
+                var transform := "translate(%.1f %.1f) rotate(%.1f) scale(%.2f 1)" % [pos.x,pos.y,angle,length/29.0]
+                out += '<g transform="%s"><path d="M0 0 Q10 -13 29 -2 Q18 12 0 0Z" fill="#655a4e" opacity=".23" transform="translate(1.4 2)"/><path d="M0 0 Q10 -13 29 -2 Q18 12 0 0Z" fill="url(#leaf)" stroke="#c0b8ad" stroke-width=".45"/><path d="M1 0 Q13 -4 27 -2" fill="none" stroke="#fffefa" stroke-width="1.1"/><path d="M3 1 Q16 2 25 -1" fill="none" stroke="#a9a093" stroke-width=".35"/></g>' % transform
+        out += '</g>'
+    return out + '</svg>'
+
 static func _stone_svg(name: String) -> String:
     var gold := name.begins_with("gold") or name == "active"
     var panel := name == "panel" or name == "stage" or name == "outer"
@@ -59,7 +68,7 @@ static func _stone_svg(name: String) -> String:
     out += '<clipPath id="faceclip"><rect x="0" y="0" width="320" height="240" rx="4"/></clipPath></defs>'
     if not canvas:
         # Layered shadow with tight falloff; no thick, angular picture-frame edges.
-        var radius := 5 if panel else 5
+        var radius := 5
         for n in range(4):
             out += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#403a32" opacity=".10"/>' % [n,2+n,320-2*n,238-2*n,radius+2-n]
         out += '<rect x="2" y="1" width="316" height="234" rx="5" fill="url(#rim)" stroke="#a5a09a" stroke-width=".7"/>'
