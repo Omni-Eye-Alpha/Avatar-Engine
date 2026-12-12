@@ -20,76 +20,105 @@ static func art(name: String) -> Texture2D:
         else:
             var err := image.load_svg_from_string(_stone_svg(name))
             if err != OK:
-                image = preload("res://portable_assets.gd").png("res://ui/" + ("ivory" if name == "panel" else name) + ".png")
+                var fallback := "ivory" if name in ["panel","stage","outer"] else name
+                image = preload("res://portable_assets.gd").png("res://ui/" + fallback + ".png")
         if image.is_empty():
             image = Image.create_empty(8,8,false,Image.FORMAT_RGBA8)
             image.fill(Color("f3f1ed"))
         textures[name] = ImageTexture.create_from_image(image)
     return textures[name] as Texture2D
 
+# Hand-layered stone, inset gold fillets, fine rounded micro-bevels and soft shadow.
+# The 9-slice border is independent of the size of each native control.
 static func _stone_svg(name: String) -> String:
     var gold := name.begins_with("gold") or name == "active"
-    var panel := name == "panel"
+    var panel := name == "panel" or name == "stage" or name == "outer"
     var canvas := name == "canvas"
-    var muted := name == "disabled"
-    var bright := name.ends_with("hover")
-    var a := "#fffefa" if not gold else "#f4df9f"
-    var b := "#dedfdf" if not gold else "#b48a3d"
-    if bright:
-        a = "#ffffff" if not gold else "#fff0ba"
-        b = "#efeeea" if not gold else "#d1a552"
-    if muted:
-        a = "#e9e7e4"
-        b = "#d8d6d1"
+    var stage := name == "stage"
+    var outer := name == "outer"
+    var pressed := name == "active"
+    var hover := name.ends_with("hover")
+    var disabled := name == "disabled"
+    var top := "#fffefd"
+    var mid := "#f5f3f0"
+    var bottom := "#d8d5d1"
+    if gold:
+        top = "#fff2c4" if hover else "#e7c987"
+        mid = "#b88b3f" if pressed else "#b48a44"
+        bottom = "#8c6126"
+    elif hover:
+        mid = "#fffdf7"
+    elif disabled:
+        top = "#e8e6e4"
+        mid = "#dcd9d6"
     var out := '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">'
-    out += '<defs><linearGradient id="s" x1="0" y1="0" x2="0.85" y2="1"><stop stop-color="%s"/><stop offset=".38" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % [a,a,b]
-    out += '<rect width="320" height="240" fill="url(#s)"/>'
-    # Layer branching gray mineral veins, soft broad bands and fine gold traces.
-    # A fixed seed makes the appearance stable between launches.
-    var rng := RandomNumberGenerator.new()
-    rng.seed = 58112 if canvas else (58113 if panel else 58114)
-    for i in range(13):
-        var x := rng.randf_range(-220.0,280.0)
-        var y := rng.randf_range(-90.0,90.0)
-        var bend := rng.randf_range(-55.0,55.0)
-        var path := "M %.1f %.1f C %.1f %.1f %.1f %.1f %.1f %.1f S %.1f %.1f %.1f %.1f" % [x,y,x+65,y+18+bend,x+62,y+66,x+132,y+94,x+177,y+167+bend,x+270,y+270]
-        var ink := "#765b2b" if gold else "#777e85"
-        var opacity := 0.12 if gold or muted else (0.24 if canvas or panel else 0.18)
-        out += '<path d="%s" fill="none" stroke="%s" stroke-width="%.1f" opacity="%.2f"/>' % [path,ink,rng.randf_range(5.0,14.0),opacity*0.34]
-        out += '<path d="%s" fill="none" stroke="%s" stroke-width="%.1f" opacity="%.2f"/>' % [path,ink,rng.randf_range(0.7,2.1),opacity]
-        if i % 4 == 0:
-            out += '<path d="%s" fill="none" stroke="#aa8b50" stroke-width=".65" opacity=".28"/>' % path
-        var branch := "M %.1f %.1f Q %.1f %.1f %.1f %.1f" % [x+132,y+94,x+154+bend,y+104,x+207,y+166]
-        out += '<path d="%s" fill="none" stroke="%s" stroke-width=".8" opacity="%.2f"/>' % [branch,ink,opacity]
+    out += '<defs><linearGradient id="face" x1="0" y1="0" x2=".16" y2="1"><stop stop-color="%s"/><stop offset=".42" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>' % [top,mid,bottom]
+    out += '<linearGradient id="rim" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#ffffff"/><stop offset=".24" stop-color="#e6e3df"/><stop offset=".72" stop-color="#b7b2aa"/><stop offset="1" stop-color="#77736d"/></linearGradient>'
+    out += '<linearGradient id="metal" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#f9e9b8"/><stop offset=".3" stop-color="#b28b47"/><stop offset=".63" stop-color="#745322"/><stop offset="1" stop-color="#dbc291"/></linearGradient>'
+    out += '<linearGradient id="inset" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6d665e" stop-opacity=".32"/><stop offset=".18" stop-color="#ffffff" stop-opacity=".05"/><stop offset=".84" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".52"/></linearGradient>'
+    out += '<clipPath id="faceclip"><rect x="0" y="0" width="320" height="240" rx="4"/></clipPath></defs>'
     if not canvas:
-        # Square outer frame. Panels project; button faces sink into the frame.
-        out += '<rect x=".5" y=".5" width="319" height="239" fill="none" stroke="#927d57"/>'
-        if panel:
-            out += '<path d="M1 239 V1 H319 L312 8 H8 V232 Z" fill="#ffffff" opacity=".92"/><path d="M1 239 H319 V1 L312 8 V232 H8 Z" fill="#737171" opacity=".58"/>'
-            out += '<rect x="8.5" y="8.5" width="303" height="223" fill="none" stroke="#b69958" stroke-width="1.3"/>'
-        else:
-            # Inset top/left shade and illuminated lower/right return.
-            out += '<path d="M1 239 V1 H319 L312 8 H8 V232 Z" fill="#645c4e" opacity=".48"/><path d="M1 239 H319 V1 L312 8 V232 H8 Z" fill="#fffef8" opacity=".94"/>'
-            out += '<rect x="8.5" y="8.5" width="303" height="223" fill="none" stroke="#a98c54" stroke-width="1.15"/>'
-            if name == "active":
-                out += '<rect x="10" y="10" width="300" height="220" fill="#876021" opacity=".12"/>'
+        # Layered shadow with tight falloff; no thick, angular picture-frame edges.
+        var radius := 5 if panel else 5
+        for n in range(4):
+            out += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#403a32" opacity=".10"/>' % [n,2+n,320-2*n,238-2*n,radius+2-n]
+        out += '<rect x="2" y="1" width="316" height="234" rx="5" fill="url(#rim)" stroke="#a5a09a" stroke-width=".7"/>'
+        out += '<rect x="3.2" y="2.2" width="313.6" height="231.6" rx="4" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".94"/>'
+    var pad := 0 if canvas else (9 if stage or outer else (6 if panel else 4))
+    out += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="url(#face)" stroke="%s" stroke-width=".85"/>' % [pad,pad,320-2*pad,240-2*pad,0 if canvas else 3,"none" if canvas else "url(#metal)"]
+    if not gold:
+        # Fine, irregular, branching veins rather than broad smooth stripes.
+        var rng := RandomNumberGenerator.new()
+        rng.seed = 71523 if canvas or outer else (71531 if panel else 71543)
+        out += '<g clip-path="url(#faceclip)">'
+        for n in range(10):
+            var sx := rng.randf_range(-190.0,220.0)
+            var sy := rng.randf_range(-75.0,35.0)
+            var points := "M %.1f %.1f" % [sx,sy]
+            var x := sx
+            var y := sy
+            for step in range(17):
+                x += rng.randf_range(12.0,24.0)
+                y += rng.randf_range(5.0,23.0)
+                points += " L %.1f %.1f" % [x,y]
+                if step == 4 or step == 9:
+                    var twig := "M %.1f %.1f l %.1f %.1f %.1f %.1f %.1f %.1f" % [x,y,18.0,1.0,13.0,8.0,23.0,4.0]
+                    out += '<path d="%s" fill="none" stroke="#8e8a86" stroke-width=".45" opacity=".29"/>' % twig
+            out += '<path d="%s" fill="none" stroke="#a5a19c" stroke-width="%.2f" opacity=".10" stroke-linejoin="round"/>' % [points,rng.randf_range(3.0,8.0)]
+            out += '<path d="%s" fill="none" stroke="#777b80" stroke-width="%.2f" opacity="%.2f" stroke-linejoin="round"/>' % [points,rng.randf_range(.45,1.25),.30 if canvas or panel else .19]
+            if n % 3 == 0:
+                out += '<path d="%s" fill="none" stroke="#b09769" stroke-width=".55" opacity=".42"/>' % points
+        out += '</g>'
+    if not canvas:
+        # Refine the face after marble: narrow gold outline, bright rim, inset inner shading.
+        out += '<rect x="%s" y="%s" width="%s" height="%s" rx="3" fill="url(#inset)" stroke="url(#metal)" stroke-width="1"/>' % [pad,pad,320-2*pad,240-2*pad]
+        var inner := pad+1
+        out += '<path d="M %s %s H %s M %s %s V %s" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".84"/>' % [inner,inner,320-inner,inner,inner,240-inner]
+        if outer or stage:
+            out += '<rect x="8" y="8" width="304" height="224" rx="3" fill="none" stroke="url(#metal)" stroke-width="1.8"/>'
     return out + "</svg>"
 
+static func stage_skin() -> StyleBoxTexture:
+    return skin(art("stage"),false,12.0)
+
+static func outer_skin() -> StyleBoxTexture:
+    return skin(art("outer"),false,12.0)
+
 static func panel_skin() -> StyleBoxTexture:
-    return skin(art("panel"))
+    return skin(art("panel"),false,9.0)
 
 const INK = Color("392d20")
 const MUTED = Color("8a8070")
 
-static func skin(tex: Texture2D, compact: bool = false) -> StyleBoxTexture:
+static func skin(tex: Texture2D, compact: bool = false, edge: float = 7.0) -> StyleBoxTexture:
     var sb := StyleBoxTexture.new()
     sb.texture = tex
     for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
-        sb.set_texture_margin(side,11.0)
-    sb.content_margin_left = 7.0 if compact else 12.0
-    sb.content_margin_right = 7.0 if compact else 12.0
-    sb.content_margin_top = 6.0 if compact else 9.0
-    sb.content_margin_bottom = 7.0 if compact else 10.0
+        sb.set_texture_margin(side,edge)
+    sb.content_margin_left = 8.0 if compact else 11.0
+    sb.content_margin_right = 8.0 if compact else 11.0
+    sb.content_margin_top = 4.0 if compact else 6.0
+    sb.content_margin_bottom = 5.0 if compact else 7.0
     return sb
 
 static func flat(fill: Color, edge: Color, _radius: int = 0, margin: float = 8.0) -> StyleBoxFlat:
@@ -97,7 +126,7 @@ static func flat(fill: Color, edge: Color, _radius: int = 0, margin: float = 8.0
     sb.bg_color = fill
     sb.border_color = edge
     sb.set_border_width_all(1)
-    sb.set_corner_radius_all(0)
+    sb.set_corner_radius_all(3)
     sb.content_margin_left = margin
     sb.content_margin_right = margin
     sb.content_margin_top = margin
@@ -125,6 +154,9 @@ static func button_style(b: Button, primary: bool = false, compact: bool = false
 static func make() -> Theme:
     var t := Theme.new()
     t.default_font_size = 14
+    var serif := SystemFont.new()
+    serif.font_names = PackedStringArray(["Liberation Serif","DejaVu Serif","Times New Roman","Noto Serif"])
+    t.default_font = serif
     for kind in ["Button","OptionButton"]:
         for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
             var texture: Texture2D = art("ivory")
