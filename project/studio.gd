@@ -731,25 +731,20 @@ func _toggle_spot() -> void:
     spotlight_on = not spotlight_on
     _apply_lighting()
 
-func _style(color: Color, border: Color, radius: int = 10) -> StyleBoxFlat:
+func _style(color: Color, border: Color, _radius: int = 0) -> StyleBoxFlat:
     var sb = StyleBoxFlat.new()
     sb.bg_color = color
     sb.border_color = border
     sb.set_border_width_all(1)
-    sb.set_corner_radius_all(radius)
+    sb.set_corner_radius_all(0)
     sb.content_margin_left = 12
     sb.content_margin_right = 12
     sb.content_margin_top = 10
     sb.content_margin_bottom = 10
     return sb
 
-func _raised_panel(fill: Color, edge: Color, radius: int = 12) -> StyleBoxFlat:
-    var sb := _style(fill,edge,radius)
-    sb.border_width_bottom = 2
-    sb.shadow_color = Color(0.20,0.13,0.05,0.16)
-    sb.shadow_size = 4
-    sb.shadow_offset = Vector2(0,2)
-    return sb
+func _raised_panel(_fill: Color, _edge: Color, _radius: int = 0) -> StyleBoxTexture:
+    return AureateTheme.panel_skin()
 
 func _section_rule(parent: Node) -> void:
     var sep := HSeparator.new()
@@ -826,17 +821,17 @@ func _side_slider_style(control: HSlider) -> void:
 
 func _build_level_slider(parent: VBoxContainer) -> void:
     var panel = PanelContainer.new()
-    panel.add_theme_stylebox_override("panel",_style(Color("342e27"),Color("8c7652"),9))
+    panel.add_theme_stylebox_override("panel",AureateTheme.panel_skin())
     parent.add_child(panel)
     var section = VBoxContainer.new()
     section.add_theme_constant_override("separation",3)
     panel.add_child(section)
     var heading = HBoxContainer.new()
     section.add_child(heading)
-    var caption = _label(heading,"OUTPUT LEVEL  /  ALIGNMENT",12,Color("e3cf9a"))
+    var caption = _label(heading,"OUTPUT LEVEL  /  ALIGNMENT",12,Color("806331"))
     caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     caption.autowrap_mode = TextServer.AUTOWRAP_OFF
-    var angle_label = _label(heading,"%.1f°" % (180.0-output_roll),16,Color("f4d99b"))
+    var angle_label = _label(heading,"%.1f°" % (180.0-output_roll),16,Color("6e4b1a"))
     angle_label.autowrap_mode = TextServer.AUTOWRAP_OFF
     angle_label.custom_minimum_size.x = 76
     angle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -859,7 +854,7 @@ func _build_level_slider(parent: VBoxContainer) -> void:
     var ticks = HBoxContainer.new()
     section.add_child(ticks)
     for tick in ["165°","180°","195°"]:
-        var tick_label = _label(ticks,tick,11,Color("c5b18a"))
+        var tick_label = _label(ticks,tick,11,Color("806331"))
         tick_label.autowrap_mode = TextServer.AUTOWRAP_OFF
         tick_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         tick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tick == "165°" else (HORIZONTAL_ALIGNMENT_RIGHT if tick == "195°" else HORIZONTAL_ALIGNMENT_CENTER)
@@ -871,17 +866,17 @@ func _build_level_slider(parent: VBoxContainer) -> void:
 
 func _build_light_side_slider(parent: VBoxContainer) -> void:
     var panel = PanelContainer.new()
-    panel.add_theme_stylebox_override("panel",_style(Color("342e27"),Color("8c7652"),9))
+    panel.add_theme_stylebox_override("panel",AureateTheme.panel_skin())
     parent.add_child(panel)
     var section = VBoxContainer.new()
     section.add_theme_constant_override("separation",3)
     panel.add_child(section)
     var heading = HBoxContainer.new()
     section.add_child(heading)
-    var caption = _label(heading,"KEY LIGHT  /  DIRECTION",12,Color("e3cf9a"))
+    var caption = _label(heading,"KEY LIGHT  /  DIRECTION",12,Color("806331"))
     caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     caption.autowrap_mode = TextServer.AUTOWRAP_OFF
-    light_side_label = _label(heading,"",14,Color("f4d99b"))
+    light_side_label = _label(heading,"",14,Color("6e4b1a"))
     light_side_label.autowrap_mode = TextServer.AUTOWRAP_OFF
     light_side_label.custom_minimum_size.x = 82
     light_side_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -911,7 +906,7 @@ func _build_light_side_slider(parent: VBoxContainer) -> void:
     var ticks = HBoxContainer.new()
     section.add_child(ticks)
     for tick in ["LEFT","CENTER","RIGHT"]:
-        var tick_label = _label(ticks,tick,11,Color("c5b18a"))
+        var tick_label = _label(ticks,tick,11,Color("806331"))
         tick_label.autowrap_mode = TextServer.AUTOWRAP_OFF
         tick_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         tick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tick == "LEFT" else (HORIZONTAL_ALIGNMENT_RIGHT if tick == "RIGHT" else HORIZONTAL_ALIGNMENT_CENTER)
@@ -939,18 +934,45 @@ func _build_ui() -> void:
     v.add_child(header)
     var brand := VBoxContainer.new()
     brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    brand.add_theme_constant_override("separation",2)
     header.add_child(brand)
-    _label(brand,"O C N O    /    A U R E A T E",11,Color("806331"))
-    _label(brand,"Avatar Engine",29,Color("3d3021"))
+    _label(brand,"AVATAR ENGINE",13,Color("806331"))
+    _label(brand,"Studio",20,Color("392d20"))
+    var centerpiece := VBoxContainer.new()
+    centerpiece.custom_minimum_size.x = 270
+    centerpiece.add_theme_constant_override("separation",0)
+    header.add_child(centerpiece)
+    var crest := Control.new()
+    crest.name = "AureateCrest"
+    crest.custom_minimum_size = Vector2(120,80)
+    crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    centerpiece.add_child(crest)
+    var laurel := TextureRect.new()
+    laurel.texture = AureateTheme.art("white_laurel")
+    laurel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    laurel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    laurel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    crest.add_child(laurel)
+    laurel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var monogram := Label.new()
+    monogram.text = "AE"
+    monogram.add_theme_font_size_override("font_size",32)
+    monogram.add_theme_color_override("font_color",Color("a57a2c"))
+    monogram.add_theme_color_override("font_shadow_color",Color("6c4f22"))
+    monogram.add_theme_constant_override("shadow_offset_x",1)
+    monogram.add_theme_constant_override("shadow_offset_y",2)
+    monogram.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    monogram.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    monogram.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    crest.add_child(monogram)
+    monogram.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var title_label := _label(centerpiece,"Avatar Engine",25,Color("8a6429"))
+    title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     var edition := VBoxContainer.new()
-    edition.add_theme_constant_override("separation",2)
+    edition.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     header.add_child(edition)
-    var studio_label := _label(edition,"AUREATE / POLISHED",13,Color("806331"))
-    studio_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+    var studio_label := _label(edition,"AUREATE / STUDIO",13,Color("806331"))
     studio_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     var version_label := _label(edition,"STUDIO · STARTER 1",12,Color("6e6251"))
-    version_label.autowrap_mode = TextServer.AUTOWRAP_OFF
     version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     status_line = _label(v,status_model,13,Color("6b5d49"))
     _section_rule(v)
@@ -958,97 +980,23 @@ func _build_ui() -> void:
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     row.add_theme_constant_override("separation",12)
     v.add_child(row)
-    var left = _panel(row,220)
-    _label(left,"01  /  CAPTURE",12,Color("96733c"))
-    _label(left,"VTube Studio",20,Color("3d3021"))
-    _section_rule(left)
-    _label(left,"VTube Studio IP address",13)
-    var api_host = LineEdit.new()
-    api_host.text = tracking.host
-    api_host.placeholder_text = "127.0.0.1"
-    left.add_child(api_host)
-    api_host.text_changed.connect(func(value: String):
-        tracking.host = value
-        _schedule_save())
-    _label(left,"VTube Studio API port",13)
-    var api_port = SpinBox.new()
-    api_port.min_value = 1
-    api_port.max_value = 65535
-    api_port.value = tracking.port
-    left.add_child(api_port)
-    api_port.value_changed.connect(func(value: float):
-        tracking.port = int(value)
-        _schedule_save())
-    _button(left,"Connect",tracking.connect_vts,true)
-    _button(left,"Disconnect",tracking.disconnect_vts)
-    tracking_line = _label(left,"Disconnected",13,Color("6b5d49"))
-    _section_rule(left)
-    _button(left,"Recenter neutral",tracking.recenter)
-    var amount_label = _label(left,"Vowel strength · %.1f%%" % (tracking.vowel_amount*100))
-    var slider = HSlider.new()
-    _side_slider_style(slider)
-    slider.min_value = 0
-    slider.max_value = 1
-    slider.step = 0.005
-    slider.value = tracking.vowel_amount
-    slider.value_changed.connect(func(value: float):
-        tracking.vowel_amount = value
-        amount_label.text = "Vowel strength · %.1f%%" % (value*100)
-        _schedule_save())
-    left.add_child(slider)
-    var mouth_label = _label(left,"Mouth sensitivity · %d%%" % roundi(tracking.mouth_gain*100),13)
-    var mouth_slider = HSlider.new()
-    _side_slider_style(mouth_slider)
-    mouth_slider.min_value = 0.5
-    mouth_slider.max_value = 2.0
-    mouth_slider.step = 0.01
-    mouth_slider.value = tracking.mouth_gain
-    left.add_child(mouth_slider)
-    mouth_slider.value_changed.connect(func(value: float):
-        tracking.mouth_gain = value
-        mouth_label.text = "Mouth sensitivity · %d%%" % roundi(value*100)
-        _schedule_save())
+    var left = _panel(row,265)
+    var character_anchor := _label(left,"CHARACTERS",16,Color("806331"))
     _build_character_slots(left)
-    var stage = PanelContainer.new()
-    stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    stage.custom_minimum_size.x = 450
-    stage.add_theme_stylebox_override("panel",_raised_panel(Color("26231f"),Color("a58b5f"),12))
-    row.add_child(stage)
-    var stage_v = VBoxContainer.new()
-    stage.add_child(stage_v)
-    _label(stage_v,"PERFORMANCE STAGE  /  ONE RENDERER",13,Color("e3cf9a"))
-    var stage_area = Control.new()
-    stage_area.name = "CharacterPreviewArea"
-    stage_area.custom_minimum_size.y = 220
-    stage_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    stage_v.add_child(stage_area)
-    preview_bg = ColorRect.new()
-    preview_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    preview_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    stage_area.add_child(preview_bg)
-    preview = _view_texture(stage_area)
-    preview.mouse_filter = Control.MOUSE_FILTER_STOP
-    preview.gui_input.connect(_preview_input)
-    var frame_controls = HBoxContainer.new()
-    stage_v.add_child(frame_controls)
-    metrics = _label(frame_controls,"30 FPS target",12,Color("e3cf9a"))
-    metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    _build_level_slider(stage_v)
-    _build_light_side_slider(stage_v)
-    var right = _panel(row,255)
-    _label(right,"02  /  LOOK & OUTPUT",12,Color("96733c"))
-    _label(right,"Studio lighting",20,Color("3d3021"))
-    _section_rule(right)
+    _section_rule(left)
+    var lighting_anchor := _label(left,"LIGHTING",16,Color("806331"))
+    _label(left,"Studio lighting",20,Color("3d3021"))
+    _section_rule(left)
     for key in LIGHTS:
-        var b = _button(right,key,_choose_light.bind(key))
+        var b = _button(left,key,_choose_light.bind(key))
         b.toggle_mode = true
         if key == "Cinema Studio":
             b.tooltip_text = "Neutral cinematic key, soft fill and restrained rim light with filmic tone mapping. Same renderer and resolution."
         light_buttons[key] = b
-    spot_button = _button(right,"Dramatic spotlight",_toggle_spot)
+    spot_button = _button(left,"Dramatic spotlight",_toggle_spot)
     spot_button.toggle_mode = true
     var tuning = HBoxContainer.new()
-    right.add_child(tuning)
+    left.add_child(tuning)
     var tune_button = Button.new()
     tune_button.text = "Light fine tuning"
     tune_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1056,16 +1004,16 @@ func _build_ui() -> void:
     tuning.add_child(tune_button)
     var tune_panel = VBoxContainer.new()
     tune_panel.hide()
-    right.add_child(tune_panel)
+    left.add_child(tune_panel)
     tune_button.pressed.connect(func(): tune_panel.visible = not tune_panel.visible)
-    var brightness_label = _label(right,"Light strength · %d%%" % roundi(light_gain*100))
+    var brightness_label = _label(left,"Light strength · %d%%" % roundi(light_gain*100))
     var brightness = HSlider.new()
     _side_slider_style(brightness)
     brightness.min_value = 0.05
     brightness.max_value = 2.0
     brightness.step = 0.05
     brightness.value = light_gain
-    right.add_child(brightness)
+    left.add_child(brightness)
     brightness.value_changed.connect(func(value: float):
         light_gain = value
         brightness_label.text = "Light strength · %d%%" % roundi(value*100)
@@ -1087,6 +1035,85 @@ func _build_ui() -> void:
     _button(tune_panel,"Reset light tuning",func():
         brightness.value = 1.0
         color_slider.value = 1.0)
+    _section_rule(left)
+    var effects_anchor: Control = _build_occultus_collection(left)
+    var stage = PanelContainer.new()
+    stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    stage.custom_minimum_size.x = 450
+    stage.add_theme_stylebox_override("panel",_raised_panel(Color("26231f"),Color("a58b5f"),12))
+    row.add_child(stage)
+    var stage_v = VBoxContainer.new()
+    stage.add_child(stage_v)
+    _label(stage_v,"PERFORMANCE STAGE  /  ONE RENDERER",13,Color("806331"))
+    var stage_area = Control.new()
+    stage_area.name = "CharacterPreviewArea"
+    stage_area.custom_minimum_size.y = 220
+    stage_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    stage_v.add_child(stage_area)
+    preview_bg = ColorRect.new()
+    preview_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    preview_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    stage_area.add_child(preview_bg)
+    preview = _view_texture(stage_area)
+    preview.mouse_filter = Control.MOUSE_FILTER_STOP
+    preview.gui_input.connect(_preview_input)
+    var frame_controls = HBoxContainer.new()
+    stage_v.add_child(frame_controls)
+    metrics = _label(frame_controls,"30 FPS target",12,Color("806331"))
+    metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _build_level_slider(stage_v)
+    _build_light_side_slider(stage_v)
+    var right = _panel(row,265)
+    var tracking_anchor := _label(right,"TRACKING",16,Color("806331"))
+    _label(right,"VTube Studio",20,Color("3d3021"))
+    _section_rule(right)
+    _label(right,"VTube Studio IP address",13)
+    var api_host = LineEdit.new()
+    api_host.text = tracking.host
+    api_host.placeholder_text = "127.0.0.1"
+    right.add_child(api_host)
+    api_host.text_changed.connect(func(value: String):
+        tracking.host = value
+        _schedule_save())
+    _label(right,"VTube Studio API port",13)
+    var api_port = SpinBox.new()
+    api_port.min_value = 1
+    api_port.max_value = 65535
+    api_port.value = tracking.port
+    right.add_child(api_port)
+    api_port.value_changed.connect(func(value: float):
+        tracking.port = int(value)
+        _schedule_save())
+    _button(right,"Connect",tracking.connect_vts,true)
+    _button(right,"Disconnect",tracking.disconnect_vts)
+    tracking_line = _label(right,"Disconnected",13,Color("6b5d49"))
+    _section_rule(right)
+    _button(right,"Recalibrate Tracking",tracking.recenter)
+    var amount_label = _label(right,"Vowel strength · %.1f%%" % (tracking.vowel_amount*100))
+    var slider = HSlider.new()
+    _side_slider_style(slider)
+    slider.min_value = 0
+    slider.max_value = 1
+    slider.step = 0.005
+    slider.value = tracking.vowel_amount
+    slider.value_changed.connect(func(value: float):
+        tracking.vowel_amount = value
+        amount_label.text = "Vowel strength · %.1f%%" % (value*100)
+        _schedule_save())
+    right.add_child(slider)
+    var mouth_label = _label(right,"Mouth sensitivity · %d%%" % roundi(tracking.mouth_gain*100),13)
+    var mouth_slider = HSlider.new()
+    _side_slider_style(mouth_slider)
+    mouth_slider.min_value = 0.5
+    mouth_slider.max_value = 2.0
+    mouth_slider.step = 0.01
+    mouth_slider.value = tracking.mouth_gain
+    right.add_child(mouth_slider)
+    mouth_slider.value_changed.connect(func(value: float):
+        tracking.mouth_gain = value
+        mouth_label.text = "Mouth sensitivity · %d%%" % roundi(value*100)
+        _schedule_save())
+    _section_rule(right)
     finish_button = _button(right,"Surface: cinematic HD" if cinematic_finish else "Surface: classic",_toggle_finish,true)
     finish_button.custom_minimum_size.y = 34
     finish_button.tooltip_text = "Compare cinematic material detail with the original 1.19 look. No rig or lighting changes."
@@ -1094,7 +1121,7 @@ func _build_ui() -> void:
     finish_status.name = "SurfaceStatus"
     _build_render_diagnostics(right)
     _section_rule(right)
-    _label(right,"Render quality",16)
+    var display_anchor := _label(right,"Render quality",16)
     var quality = OptionButton.new()
     for s in [512,768,1024]:
         quality.add_item(str(s)+" × "+str(s)+" / 30",s)
@@ -1114,7 +1141,7 @@ func _build_ui() -> void:
         _frame()
         _schedule_save())
     _section_rule(right)
-    _label(right,"OBS output",16)
+    var obs_anchor := _label(right,"OBS output",16)
     capture_button = _button(right,"Open output window",_toggle_output,true)
     # No keyboard/controller activation, focus, or automatic reopen.
     capture_button.pressed.disconnect(_toggle_output)
@@ -1133,7 +1160,27 @@ func _build_ui() -> void:
     var feed_error = OK if test_args.has("--self-test") or test_args.has("--obs-test") or test_args.has("--material-test") or test_args.has("--graphics-test") or test_args.has("--slot-test") or test_args.has("--empty-test") else obs_feed.start()
     if feed_error != OK:
         capture_line.text = "OBS port 8765 unavailable. Close other Avatar Engine instances."
-    _build_occultus_collection(v)
+    # Navigation only: these jump to existing controls, never fake engine capabilities.
+    var toolbar := HBoxContainer.new()
+    toolbar.name = "AureateToolbar"
+    toolbar.add_theme_constant_override("separation",6)
+    v.add_child(toolbar)
+    var left_scroll := left.get_parent() as ScrollContainer
+    var right_scroll := right.get_parent() as ScrollContainer
+    for entry in [
+        ["Characters",left_scroll,character_anchor],
+        ["Tracking",right_scroll,tracking_anchor],
+        ["Lighting",left_scroll,lighting_anchor],
+        ["Effects",left_scroll,effects_anchor],
+        ["Display",right_scroll,display_anchor],
+        ["OBS",right_scroll,obs_anchor]
+    ]:
+        var target_scroll: ScrollContainer = entry[1]
+        var target: Control = entry[2]
+        var nav := _button(toolbar,entry[0],func(): target_scroll.ensure_control_visible(target))
+        nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var calibration := _button(toolbar,"Recalibrate Tracking",tracking.recenter,true)
+    calibration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _label(v,"PRIVATE LOCAL APPLICATION  ·  30 FPS TARGET  ·  DRAG TO PAN / SCROLL TO ZOOM",12,Color("96733c"))
     # Application-only footer: outside the shared character/OBS viewport.
     var scripture_footer := VBoxContainer.new()
@@ -1157,17 +1204,8 @@ func _slot_default_zoom(id: String) -> float:
     return 0.30 if id == "chibi" else 0.28
 
 func _build_character_slots(left: VBoxContainer) -> void:
-    var scroll: ScrollContainer = left.get_parent() as ScrollContainer
-    var panel: PanelContainer = scroll.get_parent() as PanelContainer
-    panel.remove_child(scroll)
-    var stack := VBoxContainer.new()
-    stack.add_theme_constant_override("separation",6)
-    panel.add_child(stack)
-    stack.add_child(scroll)
-    _section_rule(stack)
-    _label(stack,"03  /  CHARACTER SLOTS",11,Color("96733c"))
-    _label(stack,"Custom character library",14,Color("3d3021"))
-    _label(stack,"Starts empty. Register a compatible rigged GLB and launch it using the workflow in README.txt.",12)
+    _label(left,"Custom character library",14,Color("3d3021"))
+    _label(left,"Starts empty. Register a compatible rigged GLB and launch it using the workflow in README.txt.",12)
     _sync_character_slots()
 
 func _sync_character_slots() -> void:
@@ -1324,7 +1362,7 @@ func _activate_slot(id: String) -> void:
             diagnostic_checks[key].disabled = false
         _load_character(_slot_path(id))
 
-func _build_occultus_collection(parent: VBoxContainer) -> void:
+func _build_occultus_collection(parent: VBoxContainer) -> Control:
     var dock := PanelContainer.new()
     dock.name = "OccultusEffectsDock"
     dock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1337,8 +1375,8 @@ func _build_occultus_collection(parent: VBoxContainer) -> void:
     var section := VBoxContainer.new()
     section.add_theme_constant_override("separation",4)
     dock.add_child(section)
-    _label(section,"OCCULTUS COLLECTION  /  LIVE EFFECTS",12,Color("806331"))
-    var buttons_row := HBoxContainer.new()
+    _label(section,"FUN EFFECTS",15,Color("806331"))
+    var buttons_row := VBoxContainer.new()
     buttons_row.name = "EffectsButtons"
     buttons_row.add_theme_constant_override("separation",6)
     section.add_child(buttons_row)
@@ -1354,6 +1392,7 @@ func _build_occultus_collection(parent: VBoxContainer) -> void:
         button.toggle_mode = key in ["aviators","party_hat","void","aura","smoke"]
         controls[key] = button
     occultus_effects.set_buttons(controls)
+    return dock
 
 # Live isolation controls. They never alter tracking inputs or model resources.
 
