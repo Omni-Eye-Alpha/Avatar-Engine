@@ -1084,7 +1084,7 @@ func _build_ui() -> void:
     stage_v.add_child(frame_controls)
     metrics = _label(frame_controls,"30 FPS target",12,Color("806331"))
     metrics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    _build_light_side_slider(left)
+    _build_light_side_slider(tune_panel)
     var right_column := _panel(row,274)
     var right := _gui_card(right_column)
     var tracking_anchor := _label(right,"Tracking",18,Color("503820"))
@@ -1422,8 +1422,9 @@ func _build_occultus_collection(parent: VBoxContainer) -> Control:
     section.add_child(buttons_row)
     var controls: Dictionary = {}
     var names: Dictionary = {"aviators":"Golden aviators","party_hat":"Party hat","confetti":"Confetti burst","reality":"Reality distortion","void":"Marble void","aura":"White aura energy","smoke":"Smoke: disappear"}
+    var short_names: Dictionary = {"aviators":"Aviators","party_hat":"Party hat","confetti":"Confetti","reality":"Distortion","void":"Marble void","aura":"White aura","smoke":"Smoke"}
     for key in ["aviators","party_hat","confetti","reality","void","aura","smoke"]:
-        var button: Button = _button(buttons_row,names[key],_trigger_occultus.bind(key))
+        var button: Button = _button(buttons_row,short_names[key],_trigger_occultus.bind(key))
         button.custom_minimum_size.y = 30
         button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         button.add_theme_font_size_override("font_size",12)
