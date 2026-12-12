@@ -34,6 +34,11 @@ old = 'or OS.get_name() == "Windows"'
 assert s.count(old) == 1, "Review fidelity default before building"
 s = s.replace(old, 'or OS.get_name() in ["Windows", "macOS"]')
 studio.write_text(s)
+project = p / "project.godot"
+config = project.read_text()
+assert config.count("[rendering]") == 1
+config = config.replace("[rendering]", "[rendering]\ntextures/vram_compression/import_etc2_astc=true\ntextures/vram_compression/import_s3tc_bptc=true")
+project.write_text(config)
 preset = p / "export_presets.cfg"
 with preset.open("a") as f:
     f.write("""
@@ -60,7 +65,7 @@ application/min_macos_version_arm64="11.0"
 application/min_macos_version_x86_64="10.15"
 binary_format/architecture="universal"
 texture_format/s3tc_bptc=true
-texture_format/etc2_astc=false
+texture_format/etc2_astc=true
 codesign/codesign=1
 codesign/identity=""
 notarization/notarization=0
