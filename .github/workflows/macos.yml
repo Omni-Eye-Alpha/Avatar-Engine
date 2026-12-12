@@ -4,12 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/macos.yml'
       - 'tools/build_macos.sh'
       - 'tools/launch_character_macos.sh'
       - 'tools/MACOS_README.txt'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: avatar-macos-preview
   cancel-in-progress: false
@@ -44,3 +43,11 @@ jobs:
           name: macOS-build-logs
           path: dist/macos/*.log
           if-no-files-found: ignore
+      - name: Publish private GitHub prerelease
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag="macos-preview-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/macos/Avatar_Engine_macOS_Universal_Preview.zip dist/macos/Avatar_Engine_macOS_Universal_Preview.zip.sha256 --target "$GITHUB_SHA" --title "Avatar Engine macOS Universal Preview ${GITHUB_RUN_NUMBER}" --prerelease --notes "Character-free macOS Universal 2 preview. Includes native .app and runtime. Automated headless startup and asset checks passed. Ad-hoc signed, not Apple notarized; real desktop, Intel execution, tracking and OBS testing remain pending. Private testing only pending asset rights review."
