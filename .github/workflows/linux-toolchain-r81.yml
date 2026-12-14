@@ -1,0 +1,28 @@
+name: Retrieve official Godot 4.4.1 Linux release template
+on:
+  push:
+    branches: [build/windows-toolchain-r81]
+    paths: ['.github/workflows/linux-toolchain-r81.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Retrieve official template
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -o templates.tpz
+          mkdir -p bundle
+          unzip -p templates.tpz templates/linux_release.x86_64 > bundle/linux_release.x86_64
+          test -s bundle/linux_release.x86_64
+          (cd bundle && sha256sum linux_release.x86_64 > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godot-441-linux-release-template
+          path: bundle/
+          retention-days: 3
+          if-no-files-found: error
