@@ -1,0 +1,33 @@
+name: Retrieve official Godot 4.4.1 Windows export tools
+on:
+  push:
+    branches: [build/windows-toolchain-r81]
+    paths: ['.github/workflows/windows-toolchain-r81.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Retrieve official release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          mkdir -p bundle
+          curl -fL --retry 3 "$base/Godot_v4.4.1-stable_linux.x86_64.zip" -o bundle/editor.zip
+          curl -fL --retry 3 "$base/Godot_v4.4.1-stable_export_templates.tpz" -o templates.tpz
+          unzip -q templates.tpz 'templates/windows_release_x86_64*.exe' -d extracted
+          (cd extracted && zip -q -0 ../bundle/windows-templates.zip templates/windows_release_x86_64*.exe)
+          curl -fL https://raw.githubusercontent.com/godotengine/godot/4.4.1-stable/LICENSE.txt -o bundle/LICENSE.txt
+          curl -fL https://raw.githubusercontent.com/godotengine/godot/4.4.1-stable/COPYRIGHT.txt -o bundle/COPYRIGHT.txt
+          (cd bundle && sha256sum editor.zip windows-templates.zip LICENSE.txt COPYRIGHT.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godot-441-windows-export-toolchain
+          path: bundle/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
